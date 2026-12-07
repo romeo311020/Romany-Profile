@@ -35,3 +35,11 @@ GitHub repository → Settings → Pages → Deploy from a branch → `main` →
 - EDUVO features app-download, GitHub Pages, and Vercel links and a featured label.
 - Added Mina Diad math platform and Masarak educational platform (marked under maintenance).
 - Keep `assets/profile.jpg` in place.
+
+## Supabase projects dashboard
+1. Create a Supabase project and open **SQL Editor**. Run the contents of `supabase.sql` to create the projects table, security policies, seed the five existing projects, and add three entries clearly marked as unbuilt concepts.
+2. In **Authentication → Users**, create an administrator user with email and password. Copy that user's UUID and run the membership insert at the bottom of `supabase.sql`, replacing the placeholder UUID.
+3. Copy the project's URL and public anon key from **Project Settings → API** into `supabase-config.js`. The anon key is intended for browser use; never put a `service_role` key in this file.
+4. Publish the folder over HTTPS or run it through a local web server. Open `admin.html` and sign in to add, edit, publish, or remove projects.
+
+Row-level security allows visitors to read published projects and only listed administrators to change project data. When Supabase is configured, its published projects replace the static project cards on the home and projects pages. Without configuration, the existing static cards remain available.
