@@ -115,3 +115,10 @@ body{
 @media(max-width:850px){.admin-columns{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-panel{padding:17px}.admin-field-grid{grid-template-columns:1fr}.admin-toolbar{align-items:flex-start;gap:10px}.admin-row-actions{flex-direction:column;align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.admin-form input,.admin-form select,.admin-form textarea{scroll-behavior:auto}}
+
+/* Password recovery controls */
+.admin-text-button{justify-self:start;padding:2px 0;border:0;background:transparent;color:var(--accent-mint);font:inherit;font-size:12px;cursor:pointer}
+.admin-text-button:hover{text-decoration:underline}
+.admin-text-button:disabled{opacity:.55;cursor:wait}
+.admin-recovery-panel{max-width:560px}
+.admin-recovery-panel[hidden]{display:none}

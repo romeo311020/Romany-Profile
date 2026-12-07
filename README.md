@@ -43,3 +43,9 @@ GitHub repository → Settings → Pages → Deploy from a branch → `main` →
 4. Publish the folder over HTTPS or run it through a local web server. Open `admin.html` and sign in to add, edit, publish, or remove projects.
 
 Row-level security allows visitors to read published projects and only listed administrators to change project data. When Supabase is configured, its published projects replace the static project cards on the home and projects pages. Without configuration, the existing static cards remain available.
+
+
+## Password recovery
+- In Supabase Authentication → URL Configuration, set Site URL to `https://romany-profile.vercel.app` and allow `https://romany-profile.vercel.app/**` in Redirect URLs.
+- The admin login page includes a “نسيت كلمة المرور؟” action. It sends recovery links back to `admin.html?reset-password=1`, where the admin can set a new password.
+- Use the newest recovery email link only once. Supabase's built-in email service has low sending limits; if the project reaches its email rate limit, wait for the limit window to reset or configure custom SMTP under Supabase Authentication → SMTP Settings.

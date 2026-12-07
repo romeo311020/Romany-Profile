@@ -5,6 +5,10 @@
   const loginForm = document.querySelector("#loginForm");
   const projectForm = document.querySelector("#projectForm");
   const loginStatus = document.querySelector("#loginStatus");
+  const forgotPasswordButton = document.querySelector("#forgotPasswordButton");
+  const resetPanel = document.querySelector("#resetPasswordPanel");
+  const resetForm = document.querySelector("#resetPasswordForm");
+  const resetStatus = document.querySelector("#resetPasswordStatus");
   const projectStatus = document.querySelector("#projectStatus");
   const rows = document.querySelector("#projectRows");
   let projects = [];
@@ -17,6 +21,20 @@
   function showWorkspace(visible) {
     workspace.hidden = !visible;
     loginPanel.hidden = visible;
+    if (visible) resetPanel.hidden = true;
+  }
+
+  function showPasswordReset() {
+    loginPanel.hidden = true;
+    workspace.hidden = true;
+    resetPanel.hidden = false;
+    setStatus(resetStatus, "رابط الاستعادة صالح. اختر كلمة مرور جديدة.");
+  }
+
+  function getRecoveryRedirectUrl() {
+    const url = new URL("admin.html", window.location.origin);
+    url.searchParams.set("reset-password", "1");
+    return url.toString();
   }
 
   function clearForm() {
@@ -166,8 +184,85 @@
 
   if (!client) {
     loginForm.querySelector("button[type=submit]").disabled = true;
-    setStatus(loginStatus, "أضف رابط مشروع Supabase ومفتاح anon العام داخل supabase-config.js لتفعيل الدخول.", true);
+    forgotPasswordButton.disabled = true;
+    setStatus(loginStatus, "أضف رابط مشروع Supabase والمفتاح العام داخل supabase-config.js لتفعيل الدخول.", true);
     return;
+  }
+
+  forgotPasswordButton.addEventListener("click", async () => {
+    const email = loginForm.elements.email.value.trim();
+    if (!email) {
+      setStatus(loginStatus, "اكتب بريد حساب الأدمن أولًا، ثم اضغط نسيت كلمة المرور.", true);
+      loginForm.elements.email.focus();
+      return;
+    }
+
+    forgotPasswordButton.disabled = true;
+    setStatus(loginStatus, "جارٍ إرسال رابط استعادة كلمة المرور...");
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: getRecoveryRedirectUrl()
+    });
+    forgotPasswordButton.disabled = false;
+
+    if (error) {
+      setStatus(loginStatus, `تعذر إرسال رابط الاستعادة: ${error.message}`, true);
+      return;
+    }
+    setStatus(loginStatus, "إذا كان البريد مسجلًا، ستصلك رسالة استعادة. افتح أحدث رسالة واستخدم الرابط مرة واحدة.");
+  });
+
+  resetForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = resetForm.elements.password.value;
+    const confirmPassword = resetForm.elements.confirmPassword.value;
+    if (password.length < 8) {
+      setStatus(resetStatus, "كلمة المرور يجب ألا تقل عن 8 أحرف.", true);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setStatus(resetStatus, "كلمتا المرور غير متطابقتين.", true);
+      return;
+    }
+
+    const submitButton = resetForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    setStatus(resetStatus, "جارٍ تحديث كلمة المرور...");
+    const { error } = await client.auth.updateUser({ password });
+    submitButton.disabled = false;
+
+    if (error) {
+      setStatus(resetStatus, `تعذر تحديث كلمة المرور: ${error.message}`, true);
+      return;
+    }
+
+    await client.auth.signOut();
+    resetForm.reset();
+    resetPanel.hidden = true;
+    loginPanel.hidden = false;
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("reset-password");
+    cleanUrl.hash = "";
+    window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+    setStatus(loginStatus, "تم تغيير كلمة المرور بنجاح. سجّل الدخول بكلمة المرور الجديدة.");
+  });
+
+  // Supabase redirects password-recovery links back to this page with a recovery session.
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") showPasswordReset();
+    else if (event === "SIGNED_IN" && session && !resetPanel.hidden) showPasswordReset();
+  });
+
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const queryParams = new URLSearchParams(window.location.search);
+  const authError = hashParams.get("error_description") || hashParams.get("error");
+  if (authError) {
+    const friendlyError = hashParams.get("error_code") === "otp_expired"
+      ? "رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رسالة جديدة واستخدم أحدث رابط مرة واحدة."
+      : `تعذر إكمال التحقق: ${authError.replace(/\+/g, " ")}`;
+    setStatus(loginStatus, friendlyError, true);
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.hash = "";
+    window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
   }
 
   loginForm.addEventListener("submit", async event => {
@@ -197,6 +292,10 @@
 
   client.auth.getSession().then(({ data, error }) => {
     if (error) setStatus(loginStatus, error.message, true);
+    if (queryParams.get("reset-password") === "1" && data?.session) {
+      showPasswordReset();
+      return;
+    }
     return enterWorkspace(data?.session);
   }).catch(error => setStatus(loginStatus, error.message, true));
 })();

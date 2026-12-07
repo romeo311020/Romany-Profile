@@ -30,8 +30,20 @@
         <label>البريد الإلكتروني<input type="email" name="email" autocomplete="username" required></label>
         <label>كلمة المرور<input type="password" name="password" autocomplete="current-password" required></label>
         <button class="btn btn-primary" type="submit">دخول لوحة التحكم</button>
+        <button class="admin-text-button" id="forgotPasswordButton" type="button">نسيت كلمة المرور؟</button>
       </form>
       <p class="admin-status" id="loginStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="admin-panel admin-recovery-panel" id="resetPasswordPanel" hidden>
+      <h2>تعيين كلمة مرور جديدة</h2>
+      <p>اكتب كلمة المرور الجديدة لحساب الإدارة.</p>
+      <form id="resetPasswordForm" class="admin-form admin-login">
+        <label>كلمة المرور الجديدة<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>تأكيد كلمة المرور<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn btn-primary" type="submit">حفظ كلمة المرور الجديدة</button>
+      </form>
+      <p class="admin-status" id="resetPasswordStatus" role="status" aria-live="polite"></p>
     </section>
 
     <section class="admin-workspace" id="adminWorkspace" hidden>
